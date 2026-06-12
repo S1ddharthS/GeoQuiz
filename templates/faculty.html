@@ -1,0 +1,377 @@
+<!-- GeoQuiz Pro - Faculty Management -->
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoQuiz Pro | Faculty Dashboard</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #d4e4fa;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid #334155;
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 10px;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        #quiz-link-container {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(96, 165, 250, 0.1);
+            border: 1px solid #60a5fa;
+            border-radius: 8px;
+            word-break: break-all;
+        }
+    </style>
+    <script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                "on-background": "#d4e4fa",
+                "secondary-fixed": "#d8e3fb",
+                "on-tertiary-container": "#2b394d",
+                "primary-fixed": "#d4e3ff",
+                "error-container": "#93000a",
+                "secondary-container": "#3e495d",
+                "inverse-surface": "#d4e4fa",
+                "surface-container-low": "#0d1c2d",
+                "inverse-primary": "#0060ac",
+                "on-surface-variant": "#c1c7d3",
+                "surface-container-lowest": "#010f1f",
+                "primary-fixed-dim": "#a4c9ff",
+                "tertiary": "#b9c7e0",
+                "on-tertiary-fixed": "#0d1c2f",
+                "on-surface": "#d4e4fa",
+                "on-secondary-container": "#aeb9d0",
+                "on-tertiary-fixed-variant": "#3a485c",
+                "on-secondary-fixed": "#111c2d",
+                "surface-bright": "#2c3a4c",
+                "background": "#051424",
+                "primary-container": "#60a5fa",
+                "on-secondary-fixed-variant": "#3c475a",
+                "surface-container-high": "#1c2b3c",
+                "on-primary": "#00315d",
+                "surface-tint": "#a4c9ff",
+                "outline": "#8b919d",
+                "inverse-on-surface": "#233143",
+                "surface-container": "#122131",
+                "on-primary-fixed": "#001c39",
+                "secondary-fixed-dim": "#bcc7de",
+                "outline-variant": "#414751",
+                "on-secondary": "#263143",
+                "on-error": "#690005",
+                "surface-container-highest": "#273647",
+                "tertiary-container": "#95a3bb",
+                "surface": "#051424",
+                "error": "#ffb4ab",
+                "on-error-container": "#ffdad6",
+                "on-primary-container": "#003a6b",
+                "on-tertiary": "#233144",
+                "on-primary-fixed-variant": "#004883",
+                "tertiary-fixed-dim": "#b9c7e0",
+                "surface-variant": "#273647",
+                "surface-dim": "#051424",
+                "secondary": "#bcc7de",
+                "primary": "#a4c9ff",
+                "tertiary-fixed": "#d5e3fd"
+              },
+              "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+              },
+              "spacing": {
+                "gutter": "24px",
+                "unit": "4px",
+                "md": "16px",
+                "xl": "48px",
+                "sm": "8px",
+                "max-width": "1280px",
+                "xs": "4px",
+                "lg": "24px",
+                "margin": "32px"
+              },
+              "fontFamily": {
+                "headline-md": ["Inter"],
+                "headline-lg": ["Inter"],
+                "label-md": ["Inter"],
+                "body-sm": ["Inter"],
+                "headline-xl": ["Inter"],
+                "body-md": ["Inter"]
+              },
+              "fontSize": {
+                "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                "headline-xl": ["40px", {"lineHeight": "48px", "fontWeight": "700"}],
+                "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                "body-sm": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                "body-md": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                "body-lg": ["20px", {"lineHeight": "30px", "fontWeight": "400"}]
+              }
+            }
+          }
+        }
+    </script>
+</head>
+<body class="flex min-h-screen overflow-hidden">
+    <!-- Side Navigation Shell -->
+    <aside class="fixed left-0 top-0 h-full w-64 bg-surface-container dark:bg-surface-container border-r border-outline-variant dark:border-outline-variant z-50 flex flex-col p-lg">
+        <div class="mb-xl">
+            <h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary">GeoQuiz Pro</h1>
+            <p class="font-body-md text-body-md text-on-surface-variant">Faculty Dashboard</p>
+        </div>
+        <nav class="flex-1 space-y-sm">
+            <a href="#" class="flex items-center gap-md bg-secondary-container dark:bg-secondary-container text-on-secondary-container dark:text-on-secondary-container rounded-lg px-md py-sm transition-all duration-200 active:scale-95">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span class="font-body-md text-body-md">Dashboard</span>
+            </a>
+            <a href="#" class="flex items-center gap-md text-on-surface-variant dark:text-on-surface-variant px-md py-sm hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors transition-all duration-200 active:scale-95">
+                <span class="material-symbols-outlined">history</span>
+                <span class="font-body-md text-body-md">History</span>
+            </a>
+        </nav>
+        <div class="mt-auto pt-lg">
+            <div class="flex items-center gap-md p-sm rounded-lg bg-surface-container-high border border-outline-variant">
+                <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBtkppCFN3AZsuV8QZj6OsnsY4EMS5zIgqHcJ-1cUYQMrISoIEdXH5nfpJoo-Zj4vMKfc_OScfeZJShGwGSeKJ0wwkevP_8cUGOaL53vOOpmMny2CrCL8i8uyD4KYZ7Mr31AhsJg8EN-1Z-fybX8CwUwwryi_Sww4mdD5_aeN7V2GrL6uLeUB1wdCRiPj8by3dS2gdpJ_VkIHND4Rk-IeYRy3ZsVEsNDrSPNAFiTev4277Y_dfuxfz9tqA-xqV9GrRiE2vj09Ws4Ek" alt="Faculty Profile" class="w-10 h-10 rounded-full bg-surface-variant">
+                <div class="overflow-hidden">
+                    <p class="font-label-md text-label-md text-on-surface truncate">Dr. Julian Vance</p>
+                    <p class="text-[12px] uppercase tracking-wider text-primary">Senior Educator</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="ml-64 flex-1 h-screen overflow-y-auto custom-scrollbar bg-background">
+        <!-- Header / Hero Section -->
+        <header class="relative h-64 flex items-end p-xl overflow-hidden">
+            <div class="relative z-10 w-full flex justify-between items-end">
+                <div>
+                    <h2 class="font-headline-xl text-headline-xl text-on-background mb-sm">Workspace Preview</h2>
+                    <p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl">Configure and generate dynamic geographical assessments using high-density surgical logic.</p>
+                </div>
+                <button onclick="generateQuiz()" class="bg-primary-container text-on-primary-container px-lg py-md rounded-lg font-label-md text-label-md flex items-center gap-sm transition-all duration-200 hover:brightness-110 active:scale-95">
+                    <span class="material-symbols-outlined">auto_awesome</span>
+                    Create New Quiz
+                </button>
+            </div>
+        </header>
+
+        <div class="p-[48px] space-y-[32px]">
+            <!-- Summary Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-[32px]">
+                <div class="glass-panel p-[32px] rounded-2xl flex flex-col justify-between hover:shadow-xl hover:-translate-y-1 transition-all">
+                    <span class="text-on-surface-variant font-label-md text-label-md uppercase tracking-widest">Active Quizzes</span>
+                    <div class="mt-[24px]">
+                        <span id="active-quizzes-stat" class="font-headline-xl text-headline-xl text-primary">0</span>
+                        <span class="font-body-md text-body-md text-on-surface-variant ml-sm">Sessions Ready</span>
+                    </div>
+                </div>
+                <div class="glass-panel p-[32px] rounded-2xl flex flex-col justify-between hover:shadow-xl hover:-translate-y-1 transition-all">
+                    <span class="text-on-surface-variant font-label-md text-label-md uppercase tracking-widest">Item Density</span>
+                    <div class="mt-[24px]">
+                        <span id="questions-per-quiz" class="font-headline-xl text-headline-xl text-tertiary">50</span>
+                        <span class="font-body-md text-body-md text-on-surface-variant ml-sm">Questions per Quiz</span>
+                    </div>
+                </div>
+                <div class="glass-panel p-[32px] rounded-2xl flex flex-col justify-between hover:shadow-xl hover:-translate-y-1 transition-all">
+                    <span class="text-on-surface-variant font-label-md text-label-md uppercase tracking-widest">Global Reach</span>
+                    <div class="mt-[24px]">
+                        <span class="font-headline-xl text-headline-xl text-secondary">US</span>
+                        <span class="font-body-md text-body-md text-on-surface-variant ml-sm">Geography - Capitals</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bento Grid Layout -->
+            <div class="grid grid-cols-12 gap-[32px]">
+                <!-- Configuration Panel -->
+                <section class="col-span-12 lg:col-span-5 glass-panel p-[40px] rounded-2xl space-y-[40px] shadow-lg">
+                    <div class="flex items-center gap-[16px] mb-[24px]">
+                        <span class="material-symbols-outlined text-primary text-[32px]">tune</span>
+                        <h3 class="font-headline-md text-headline-md text-on-surface">Configuration</h3>
+                    </div>
+                    <div class="space-y-[40px]">
+                        <div>
+                            <label class="block font-label-md text-label-md text-on-surface-variant mb-xs">Questions Count</label>
+                            <input id="q-count-input" type="range" min="5" max="50" value="50" class="w-full h-1 bg-surface-variant rounded-full appearance-none cursor-pointer accent-primary">
+                            <div class="flex justify-between mt-xs font-body-sm text-body-sm text-on-surface-variant">
+                                <span>5</span>
+                                <span id="q-count-label" class="text-primary font-bold">50 Questions</span>
+                                <span>50</span>
+                            </div>
+                        </div>
+                        <button onclick="generateQuiz()" class="w-full bg-primary text-on-primary font-headline-md text-headline-md py-[20px] rounded-xl hover:brightness-110 active:scale-[0.98] hover:-translate-y-1 transition-all shadow-xl hover:shadow-primary/30 flex items-center justify-center gap-[16px]">
+                            Generate Random Quiz
+                        </button>
+                        
+                        <div id="quiz-link-container">
+                            <p class="font-label-md text-label-md text-primary mb-xs">Share this link with students:</p>
+                            <a id="quiz-link" href="#" target="_blank" class="font-body-sm text-body-sm text-on-surface underline hover:text-primary"></a>
+                        </div>
+
+                        <!-- Answer Key Section -->
+                        <div id="answer-key-container" style="display: none;" class="mt-[32px] p-[24px] bg-surface-container-low rounded-xl border border-outline-variant shadow-inner">
+                            <div class="flex items-center gap-[8px] mb-[16px]">
+                                <span class="material-symbols-outlined text-tertiary">key</span>
+                                <h4 class="font-headline-md text-[20px] text-on-surface">Answer Key</h4>
+                            </div>
+                            <div class="max-h-[250px] overflow-y-auto custom-scrollbar pr-[8px]">
+                                <ul id="answer-key-list" class="space-y-[12px] divide-y divide-outline-variant/30">
+                                    <!-- Populated dynamically -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Dataset Preview Area -->
+                <section class="col-span-12 lg:col-span-7 glass-panel rounded-2xl flex flex-col shadow-lg overflow-hidden">
+                    <div class="p-[32px] border-b border-outline-variant flex justify-between items-center bg-white/5">
+                        <div class="flex items-center gap-[16px]">
+                            <span class="material-symbols-outlined text-secondary text-[32px]">database</span>
+                            <h3 class="font-headline-md text-headline-md text-on-surface">Student Attempts</h3>
+                        </div>
+                        <div class="flex gap-sm">
+                            <button onclick="fetchResults()" class="p-sm text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1">
+                                <span class="material-symbols-outlined">refresh</span>
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex-1 overflow-y-auto custom-scrollbar h-[500px]">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr class="bg-white/[0.03] text-left">
+                                    <th class="p-[24px] font-label-md text-label-md text-on-surface-variant uppercase tracking-widest border-b border-outline-variant">Student Name</th>
+                                    <th class="p-[24px] font-label-md text-label-md text-on-surface-variant uppercase tracking-widest border-b border-outline-variant">Score</th>
+                                    <th class="p-[24px] font-label-md text-label-md text-on-surface-variant uppercase tracking-widest border-b border-outline-variant text-right">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="results-tbody" class="divide-y divide-outline-variant">
+                                <!-- Results will populate here via JS -->
+                                <tr><td colspan="3" class="p-[24px] text-center text-[18px] text-on-surface-variant">No attempts yet.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const rangeInput = document.getElementById('q-count-input');
+            const questionLabel = document.getElementById('q-count-label');
+            const questionsPerQuizStat = document.getElementById('questions-per-quiz');
+            
+            rangeInput.addEventListener('input', (e) => {
+                questionLabel.textContent = `${e.target.value} Questions`;
+                questionsPerQuizStat.textContent = e.target.value;
+            });
+
+            fetchResults();
+            setInterval(fetchResults, 10000); // Poll every 10s
+        });
+
+        async function generateQuiz() {
+            const numQuestions = document.getElementById('q-count-input').value;
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ num_questions: parseInt(numQuestions) })
+                });
+                const data = await response.json();
+                if(data.quiz_id) {
+                    const linkUrl = `${window.location.origin}/student?quiz_id=${data.quiz_id}`;
+                    const linkElement = document.getElementById('quiz-link');
+                    linkElement.href = linkUrl;
+                    linkElement.textContent = linkUrl;
+                    document.getElementById('quiz-link-container').style.display = 'block';
+                    
+                    if (data.answer_key) {
+                        const list = document.getElementById('answer-key-list');
+                        list.innerHTML = '';
+                        data.answer_key.forEach((item, index) => {
+                            const li = document.createElement('li');
+                            li.className = "flex justify-between items-center pt-[12px] first:pt-0";
+                            li.innerHTML = `
+                                <span class="text-on-surface-variant text-[16px]">${index + 1}. ${item.state}</span>
+                                <span class="font-bold text-primary text-[16px] bg-primary/10 px-[12px] py-[4px] rounded-md">${item.correct}</span>
+                            `;
+                            list.appendChild(li);
+                        });
+                        document.getElementById('answer-key-container').style.display = 'block';
+                    }
+                    
+                    let count = parseInt(document.getElementById('active-quizzes-stat').textContent);
+                    document.getElementById('active-quizzes-stat').textContent = count + 1;
+                }
+            } catch (err) {
+                console.error("Error generating quiz:", err);
+                alert("Failed to generate quiz.");
+            }
+        }
+
+        async function fetchResults() {
+            try {
+                const response = await fetch('/api/results');
+                const data = await response.json();
+                
+                const tbody = document.getElementById('results-tbody');
+                
+                if (data.results && data.results.length > 0) {
+                    tbody.innerHTML = '';
+                    data.results.forEach(result => {
+                        const tr = document.createElement('tr');
+                        tr.className = 'hover:bg-surface-variant transition-colors group';
+                        
+                        const percentage = ((result.score / result.total) * 100).toFixed(1);
+                        let statusColor = percentage >= 70 ? 'text-primary' : 'text-error';
+                        let statusText = percentage >= 70 ? 'PASSED' : 'FAILED';
+                        
+                        tr.innerHTML = `
+                            <td class="p-[24px] font-body-md text-body-md">${result.student_name}</td>
+                            <td class="p-[24px] font-body-md text-body-md">${result.score} / ${result.total} <span class="text-[16px] text-on-surface-variant">(${percentage}%)</span></td>
+                            <td class="p-[24px] text-right">
+                                <span class="bg-surface-container-highest px-[12px] py-[6px] rounded-lg text-[14px] ${statusColor} font-bold shadow-sm">${statusText}</span>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="3" class="p-[24px] text-center text-[18px] text-on-surface-variant">No attempts yet.</td></tr>';
+                }
+            } catch (err) {
+                console.error("Error fetching results:", err);
+            }
+        }
+    </script>
+</body>
+</html>

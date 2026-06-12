@@ -1,0 +1,379 @@
+<!-- GeoQuiz Pro - Interactive Student Quiz -->
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoQuiz Pro | Student Interface</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #d4e4fa;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        .glass-surface {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid #334155;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+        .option-card:hover {
+            background: #334155;
+            border-color: #60a5fa;
+        }
+        .option-card.active {
+            background: #3e495d;
+            border-color: #a4c9ff;
+            box-shadow: 0 0 15px rgba(164, 201, 255, 0.15);
+        }
+        .progress-fill {
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        #quiz-container, #result-container {
+            display: none;
+        }
+    </style>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "fontSize": {
+                        "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "body-sm": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-xl-mobile": ["34px", {"lineHeight": "42px", "fontWeight": "700"}],
+                        "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                        "headline-xl": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "label-sm": ["13px", {"lineHeight": "18px", "fontWeight": "500"}],
+                        "body-lg": ["20px", {"lineHeight": "30px", "fontWeight": "400"}],
+                        "body-md": ["18px", {"lineHeight": "28px", "fontWeight": "400"}]
+                    },
+                    "colors": {
+                        "on-background": "#d4e4fa",
+                        "secondary-fixed": "#d8e3fb",
+                        "on-tertiary-container": "#2b394d",
+                        "primary-fixed": "#d4e3ff",
+                        "error-container": "#93000a",
+                        "secondary-container": "#3e495d",
+                        "inverse-surface": "#d4e4fa",
+                        "surface-container-low": "#0d1c2d",
+                        "inverse-primary": "#0060ac",
+                        "on-surface-variant": "#c1c7d3",
+                        "surface-container-lowest": "#010f1f",
+                        "primary-fixed-dim": "#a4c9ff",
+                        "tertiary": "#b9c7e0",
+                        "on-tertiary-fixed": "#0d1c2f",
+                        "on-surface": "#d4e4fa",
+                        "on-secondary-container": "#aeb9d0",
+                        "on-tertiary-fixed-variant": "#3a485c",
+                        "on-secondary-fixed": "#111c2d",
+                        "surface-bright": "#2c3a4c",
+                        "background": "#051424",
+                        "primary-container": "#60a5fa",
+                        "on-secondary-fixed-variant": "#3c475a",
+                        "surface-container-high": "#1c2b3c",
+                        "on-primary": "#00315d",
+                        "surface-tint": "#a4c9ff",
+                        "outline": "#8b919d",
+                        "inverse-on-surface": "#233143",
+                        "surface-container": "#122131",
+                        "on-primary-fixed": "#001c39",
+                        "secondary-fixed-dim": "#bcc7de",
+                        "outline-variant": "#414751",
+                        "on-secondary": "#263143",
+                        "on-error": "#690005",
+                        "surface-container-highest": "#273647",
+                        "tertiary-container": "#95a3bb",
+                        "surface": "#051424",
+                        "error": "#ffb4ab",
+                        "on-error-container": "#ffdad6",
+                        "on-primary-container": "#003a6b",
+                        "on-tertiary": "#233144",
+                        "on-primary-fixed-variant": "#004883",
+                        "tertiary-fixed-dim": "#b9c7e0",
+                        "surface-variant": "#273647",
+                        "surface-dim": "#051424",
+                        "secondary": "#bcc7de",
+                        "primary": "#a4c9ff",
+                        "tertiary-fixed": "#d5e3fd"
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col items-center">
+    <!-- TopNavBar -->
+    <header class="fixed top-0 w-full z-50 bg-surface-dim/90 backdrop-blur-md border-b border-outline-variant flex justify-between items-center h-24 px-[48px] shadow-sm">
+        <div class="flex items-center gap-lg">
+            <span class="font-headline-md text-[32px] font-bold text-primary">GeoQuiz Pro</span>
+        </div>
+        <div class="flex items-center gap-[32px]">
+            <div id="timer-display" class="hidden flex items-center gap-md bg-surface-container-high px-[24px] py-[12px] rounded-xl border border-outline-variant shadow-inner">
+                <span class="material-symbols-outlined text-primary text-[28px]">timer</span>
+                <span class="font-mono text-[20px] font-bold text-on-surface tracking-wider" id="timer-text">--:--</span>
+            </div>
+            <div class="flex items-center gap-md" id="student-avatar" style="display: none;">
+                <span id="student-name-display" class="text-on-surface-variant text-[20px] font-medium"></span>
+                <div class="w-12 h-12 rounded-full border-2 border-primary overflow-hidden flex items-center justify-center bg-surface-variant text-on-surface shadow-md">
+                    <span class="material-symbols-outlined text-[28px]">person</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="mt-[140px] w-full max-w-5xl px-[32px] flex flex-col items-center pb-[100px]">
+        <!-- Entry Section -->
+        <div id="entry-container" class="w-full max-w-2xl glass-surface p-[48px] rounded-2xl text-center space-y-[24px] shadow-2xl">
+            <h2 class="text-[40px] font-bold text-on-surface mb-4">Welcome to GeoQuiz Pro</h2>
+            <p class="text-[20px] text-on-surface-variant mb-6">Please enter your name to start the quiz.</p>
+            <input type="text" id="student-name" placeholder="Your Full Name" class="w-full bg-surface-container-highest border-2 border-outline-variant rounded-xl p-[20px] text-[20px] text-on-surface focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/20 mb-8 transition-all" />
+            <button onclick="startQuiz()" class="w-full bg-primary text-on-primary font-bold text-[24px] py-[20px] rounded-xl hover:brightness-110 hover:-translate-y-1 active:scale-95 transition-all shadow-xl hover:shadow-primary/30">Start Quiz</button>
+            <p id="entry-error" class="text-error text-[18px] font-medium hidden mt-4"></p>
+        </div>
+
+        <!-- Quiz Section -->
+        <div id="quiz-container" class="w-full flex flex-col items-center">
+            <!-- Progress Header -->
+            <div class="w-full max-w-4xl mb-[32px]">
+                <div class="flex justify-between items-end mb-[16px]">
+                    <h2 id="question-progress" class="text-[18px] font-bold text-on-surface-variant uppercase tracking-widest">Question 1 of 50</h2>
+                    <span id="completion-percentage" class="text-[18px] font-bold text-primary">0% Complete</span>
+                </div>
+                <div class="h-2 w-full bg-surface-container-highest rounded-full overflow-hidden shadow-inner">
+                    <div id="progress-bar" class="h-full bg-primary progress-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Question Section -->
+            <div class="w-full max-w-4xl glass-surface p-[48px] rounded-2xl flex flex-col gap-[40px] relative overflow-hidden mb-[40px] shadow-2xl">
+                <div class="relative z-10">
+                    <h1 id="question-text" class="text-[44px] leading-tight font-bold text-on-surface mb-[40px]">Loading Question...</h1>
+                    <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-[24px]">
+                        <!-- Options generated dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="w-full max-w-4xl flex justify-between items-center mt-[16px]">
+                <button class="flex items-center gap-[12px] px-[24px] py-[16px] rounded-xl border-2 border-outline-variant text-on-surface-variant text-[18px] font-bold hover:bg-surface-variant transition-all hover:scale-105 active:scale-95">
+                    <span class="material-symbols-outlined text-[28px]">flag</span>
+                    Flag
+                </button>
+                <div class="flex items-center gap-[24px]">
+                    <button id="prev-btn" onclick="prevQuestion()" class="px-[32px] py-[16px] rounded-xl text-on-surface-variant text-[18px] font-bold hover:text-on-surface hover:bg-surface-variant transition-all active:scale-95 disabled:opacity-50 disabled:hover:scale-100 disabled:hover:bg-transparent" disabled>
+                        Previous
+                    </button>
+                    <button id="next-btn" onclick="nextQuestion()" class="bg-primary-container text-on-primary-container px-[48px] py-[16px] rounded-xl text-[20px] font-bold hover:brightness-110 hover:-translate-y-1 active:scale-95 transition-all shadow-xl hover:shadow-primary-container/30">
+                        Next
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Section -->
+        <div id="result-container" class="w-full max-w-md glass-surface p-xl rounded-xl text-center space-y-md">
+            <span class="material-symbols-outlined text-primary text-[80px] mb-4 block">task_alt</span>
+            <h2 class="text-[40px] font-bold text-on-surface">Quiz Completed!</h2>
+            <p class="text-[20px] text-on-surface-variant">Your score is</p>
+            <p id="final-score" class="text-[64px] font-bold text-primary my-4">-- / --</p>
+            <p class="text-[18px] text-on-surface-variant">Your results have been synced with the faculty dashboard.</p>
+        </div>
+
+    </main>
+
+    <!-- Footer Stats -->
+    <footer class="fixed bottom-6 right-6" id="footer-stats" style="display: none;">
+        <div class="glass-surface px-md py-sm rounded-full flex items-center gap-md border border-outline-variant">
+            <div class="flex items-center gap-xs">
+                <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                <span class="text-[14px] font-medium text-on-surface">Live Sync</span>
+            </div>
+            <div class="h-4 w-[1px] bg-outline-variant"></div>
+            <span class="text-[14px] font-medium text-on-surface-variant" id="footer-quiz-id">Session: XXXX</span>
+        </div>
+    </footer>
+
+    <script>
+        let quizId = null;
+        let studentName = null;
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let answers = {}; // Maps question index to selected option
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            quizId = params.get('quiz_id');
+            
+            if (!quizId) {
+                document.getElementById('entry-error').textContent = 'Invalid link. Missing quiz session ID.';
+                document.getElementById('entry-error').classList.remove('hidden');
+                document.querySelector('button[onclick="startQuiz()"]').disabled = true;
+            } else {
+                document.getElementById('footer-quiz-id').textContent = 'Session: ' + quizId;
+            }
+        });
+
+        async function startQuiz() {
+            studentName = document.getElementById('student-name').value.trim();
+            if (!studentName) {
+                document.getElementById('entry-error').textContent = 'Please enter your name.';
+                document.getElementById('entry-error').classList.remove('hidden');
+                return;
+            }
+
+            // Fetch quiz
+            try {
+                const response = await fetch(`/api/quiz/${quizId}`);
+                if (!response.ok) {
+                    throw new Error('Quiz not found or expired.');
+                }
+                const data = await response.json();
+                questions = data.questions;
+                
+                // Hide entry, show quiz
+                document.getElementById('entry-container').style.display = 'none';
+                document.getElementById('quiz-container').style.display = 'flex';
+                document.getElementById('student-avatar').style.display = 'flex';
+                document.getElementById('student-name-display').textContent = studentName;
+                document.getElementById('footer-stats').style.display = 'block';
+                
+                renderQuestion();
+            } catch (err) {
+                document.getElementById('entry-error').textContent = err.message;
+                document.getElementById('entry-error').classList.remove('hidden');
+            }
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestionIndex];
+            document.getElementById('question-text').textContent = `What is the capital of ${q.state}?`;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            const labels = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, idx) => {
+                const isSelected = answers[currentQuestionIndex] === opt;
+                const activeClass = isSelected ? 'active' : '';
+                const btnBg = isSelected ? 'bg-primary text-on-primary border-primary' : 'bg-transparent text-on-surface-variant border-outline-variant';
+                
+                const btn = document.createElement('button');
+                btn.className = `option-card group relative flex items-center gap-[24px] p-[24px] rounded-xl border-2 border-outline-variant text-left transition-all duration-200 active:scale-95 hover:-translate-y-1 hover:shadow-xl ${activeClass}`;
+                btn.onclick = () => selectOption(opt, btn);
+                
+                btn.innerHTML = `
+                    <div class="option-label w-14 h-14 flex-shrink-0 flex items-center justify-center rounded-lg border-2 font-bold text-[20px] group-hover:border-primary group-hover:text-primary transition-colors ${btnBg}">${labels[idx]}</div>
+                    <span class="text-[24px] text-on-surface font-medium leading-tight">${opt}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            // Update Progress
+            const progressNum = currentQuestionIndex + 1;
+            const totalNum = questions.length;
+            document.getElementById('question-progress').textContent = `Question ${progressNum} of ${totalNum}`;
+            const pct = Math.round((progressNum / totalNum) * 100);
+            document.getElementById('completion-percentage').textContent = `${pct}% Complete`;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            // Update Buttons
+            document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
+            const nextBtn = document.getElementById('next-btn');
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.textContent = 'Submit Quiz';
+            } else {
+                nextBtn.textContent = 'Next';
+            }
+        }
+
+        function selectOption(optionValue, element) {
+            answers[currentQuestionIndex] = optionValue;
+            
+            // UI updates
+            const options = document.querySelectorAll('.option-card');
+            options.forEach(opt => {
+                opt.classList.remove('active');
+                const label = opt.querySelector('.option-label');
+                label.classList.remove('bg-primary', 'text-on-primary', 'border-primary');
+                label.classList.add('bg-transparent', 'text-on-surface-variant', 'border-outline-variant');
+            });
+
+            element.classList.add('active');
+            const label = element.querySelector('.option-label');
+            label.classList.remove('bg-transparent', 'text-on-surface-variant', 'border-outline-variant');
+            label.classList.add('bg-primary', 'text-on-primary', 'border-primary');
+            
+            if ('vibrate' in navigator) {
+                navigator.vibrate(10);
+            }
+        }
+
+        async function nextQuestion() {
+            if (currentQuestionIndex === questions.length - 1) {
+                // Submit
+                await submitQuiz();
+            } else {
+                currentQuestionIndex++;
+                renderQuestion();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        }
+
+        async function submitQuiz() {
+            // Check if all answered (optional, but good UX)
+            if (Object.keys(answers).length < questions.length) {
+                if(!confirm("You have unanswered questions. Are you sure you want to submit?")) {
+                    return;
+                }
+            }
+
+            try {
+                // Format payload: list of { state, answer }
+                const formattedAnswers = questions.map((q, idx) => ({
+                    state: q.state,
+                    answer: answers[idx] || null
+                }));
+
+                const response = await fetch('/api/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        quiz_id: quizId,
+                        student_name: studentName,
+                        answers: formattedAnswers
+                    })
+                });
+
+                const result = await response.json();
+                
+                // Show Results UI
+                document.getElementById('quiz-container').style.display = 'none';
+                document.getElementById('result-container').style.display = 'block';
+                document.getElementById('final-score').textContent = `${result.score} / ${result.total}`;
+                
+            } catch (err) {
+                console.error("Submit error", err);
+                alert("Failed to submit quiz. Please try again.");
+            }
+        }
+    </script>
+</body>
+</html>
